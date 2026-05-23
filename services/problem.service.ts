@@ -1,4 +1,4 @@
-// get problems and all submissions of a user 
+// get problems and all submissions of a user
 import cfFetch from "@/lib/codeforces";
 import { CodeforcesProblem, CodeforcesSubmission } from "@/types/Codeforces";
 import { SuccessResponse, ErrorResponse, Response } from "@/types/Response";
@@ -38,29 +38,29 @@ const getSubmissions = async (
 };
 
 const getSolvedProblems = async (
-  handle: string
+  handle: string,
 ): Promise<Response<CodeforcesProblem[]>> => {
   try {
     const result = await cfFetch(
-      `user.status?handle=${handle}&from=1&count=500`
-    )
+      `user.status?handle=${handle}`,
+    );
     // filter only accepted submissions and extract unique problems
     const solved = result
       .filter((s: CodeforcesSubmission) => s.verdict === "OK")
-      .map((s: CodeforcesSubmission) => s.problem)
+      .map((s: CodeforcesSubmission) => s.problem);
 
     // deduplicate by contestId + index
-    const seen = new Set<string>()
+    const seen = new Set<string>();
     const unique = solved.filter((p: CodeforcesProblem) => {
-      const key = `${p.contestId}_${p.index}`
-      if (seen.has(key)) return false
-      seen.add(key)
-      return true
-    })
+      const key = `${p.contestId}_${p.index}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
 
-    return SuccessResponse(unique)
+    return SuccessResponse(unique);
   } catch (error) {
-    return ErrorResponse((error as Error).message)
+    return ErrorResponse((error as Error).message);
   }
-}
-export { getAllProblems, getSubmissions, getSolvedProblems }
+};
+export { getAllProblems, getSubmissions, getSolvedProblems };
